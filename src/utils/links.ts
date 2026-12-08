@@ -18,12 +18,16 @@ export const DISCLAIMER_TEXT =
 export const PRIVACY_MODAL_TEXT =
   'A navegação nesta página não exige login e não usa cookies de rastreamento. O vídeo do YouTube só é carregado se você clicar nele. Se você optar por entrar com sua conta Google no Simulador para salvar cenários ilustrativos, apenas os parâmetros escolhidos ficam gravados de forma isolada na sua conta (não informe nomes ou dados reais de estudantes). Contato sobre dados: vidyaconsultoriaeauditoria@gmail.com.';
 
-const WHATSAPP_BASE_MESSAGES: Record<Audience | 'geral', string> = {
+export type WhatsAppChannel = Audience | 'geral' | 'redes';
+
+const WHATSAPP_BASE_MESSAGES: Record<WhatsAppChannel, string> = {
   professores:
     'Olá! Vi a página do HiperReforço e sou professor(a). Quero testar.',
   especialistas:
     'Olá! Vi a página do HiperReforço e sou especialista. Quero testar.',
   geral: 'Olá! Vi o site do HiperReforço e quero saber mais.',
+  redes:
+    'Olá! Vi a página do HiperReforço e falo por uma secretaria/rede de ensino. Quero conversar sobre um piloto.',
 };
 
 /**
@@ -42,7 +46,7 @@ export function extractOrigemParam(search: string): string | null {
  * Builds the WhatsApp URL with the audience-specific message and optional `?origem=` suffix.
  */
 export function buildWhatsAppUrl(
-  audience: Audience | 'geral',
+  audience: WhatsAppChannel,
   search = ''
 ): string {
   const baseMessage = WHATSAPP_BASE_MESSAGES[audience];

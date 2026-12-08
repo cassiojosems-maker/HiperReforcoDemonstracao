@@ -51,6 +51,28 @@ test('buildWhatsAppUrl builds exact encoded messages for professores and especia
   );
 });
 
+test('buildWhatsAppUrl builds exact encoded message for redes and preserves origem', () => {
+  const redesBase = buildWhatsAppUrl('redes');
+  assert.equal(
+    redesBase,
+    `https://wa.me/5567992352174?text=${encodeURIComponent(
+      'Olá! Vi a página do HiperReforço e falo por uma secretaria/rede de ensino. Quero conversar sobre um piloto.'
+    )}`
+  );
+
+  const redesOrigem = buildWhatsAppUrl('redes', '?origem=semed-cg');
+  assert.equal(
+    redesOrigem,
+    `https://wa.me/5567992352174?text=${encodeURIComponent(
+      'Olá! Vi a página do HiperReforço e falo por uma secretaria/rede de ensino. Quero conversar sobre um piloto. (origem: semed-cg)'
+    )}`
+  );
+
+  assert.ok(PROFESSORES_CONTENT.networks);
+  assert.equal(PROFESSORES_CONTENT.networks.items.length, 3);
+  assert.equal(ESPECIALISTAS_CONTENT.networks, undefined);
+});
+
 test('buildTrialFormUrl points to validation form and preserves origem when present', () => {
   assert.equal(TRIAL_FORM_URL, 'https://hiperreforco-validacao.ai.studio');
   assert.equal(buildTrialFormUrl(''), 'https://hiperreforco-validacao.ai.studio');

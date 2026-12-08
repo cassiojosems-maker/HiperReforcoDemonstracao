@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
+  Building2,
   Check,
   ExternalLink,
   Info,
@@ -43,6 +44,7 @@ export function LandingPage({ audience }: LandingPageProps) {
   const content = getPageContent(audience);
   const trialFormUrl = buildTrialFormUrl(search);
   const whatsappUrl = buildWhatsAppUrl(audience, search);
+  const networksWhatsAppUrl = buildWhatsAppUrl('redes', search);
   const switchUrl = buildInternalRoute(content.switchAudience.to, search);
 
   return (
@@ -55,7 +57,7 @@ export function LandingPage({ audience }: LandingPageProps) {
       </a>
 
       {/* 1. Topo fixo */}
-      <Header />
+      <Header showNetworksLink={Boolean(content.networks)} />
 
       <main id="conteudo-principal">
         {/* 2. Abertura (Hero) */}
@@ -459,6 +461,61 @@ export function LandingPage({ audience }: LandingPageProps) {
             </ul>
           </Reveal>
         </section>
+
+        {/* 11B. Para secretarias e redes de ensino (somente /professores) */}
+        {content.networks && (
+          <section
+            id="redes"
+            aria-labelledby="redes-heading"
+            className="border-t border-slate-200/80 bg-[#F7F8FA] px-4 pt-14 pb-2 sm:px-6 sm:pt-18 sm:pb-4 lg:px-8"
+          >
+            <Reveal className="mx-auto max-w-4xl rounded-2xl border border-slate-300/70 bg-white p-6 shadow-xs sm:p-8 lg:p-10">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#14294B]/10 text-[#14294B]">
+                  <Building2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2
+                    id="redes-heading"
+                    className="text-2xl font-bold tracking-tight text-[#14294B] sm:text-3xl"
+                  >
+                    {content.networks.title}
+                  </h2>
+                  <p className="mt-1 text-base text-[#4B5563]">
+                    {content.networks.subtitle}
+                  </p>
+                </div>
+              </div>
+
+              <ul className="mt-6 space-y-3 border-t border-slate-200 pt-6">
+                {content.networks.items.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-base leading-relaxed text-[#1F2937] sm:text-[17px]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#14294B]"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-8 border-t border-slate-200 pt-6">
+                <a
+                  href={networksWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-[#D9480F] px-7 py-3 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#BF3D0B] hover:shadow-md active:translate-y-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#14294B] sm:text-[17px]"
+                >
+                  <span>{content.networks.ctaLabel}</span>
+                  <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            </Reveal>
+          </section>
+        )}
 
         {/* 12. Perguntas frequentes */}
         <section

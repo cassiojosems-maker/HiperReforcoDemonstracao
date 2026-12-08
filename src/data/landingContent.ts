@@ -227,6 +227,17 @@ export const PROFESSORES_CONTENT: PageContent = {
       'Não promete nota nem resultado. Apoia o processo e o registro.',
     ],
   },
+  networks: {
+    title: 'Para secretarias e redes de ensino',
+    subtitle:
+      'Piloto acompanhado nas Salas de Recursos Multifuncionais, com indicadores combinados com a rede.',
+    items: [
+      'Implantação em um grupo de SRMs escolhido pela secretaria, com formação dos professores de AEE e suporte durante todo o período.',
+      'PEI no documento único e relatório do período por estudante, alinhados à Portaria MEC nº 421/2026, para a coordenação acompanhar sem planilha paralela.',
+      'Proposta técnica e comercial sob medida para o porte do piloto, com a forma de contratação definida junto à equipe jurídica da secretaria.',
+    ],
+    ctaLabel: 'Conversar sobre um piloto na minha rede',
+  },
   faq: {
     title: 'Perguntas frequentes',
     items: [

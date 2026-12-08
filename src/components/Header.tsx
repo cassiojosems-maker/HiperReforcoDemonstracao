@@ -9,7 +9,7 @@ import {
 import { BrandLogo } from './BrandLogo';
 import { ScrollProgressBar } from './MotionPrimitives';
 
-const NAV_LINKS = [
+const BASE_NAV_LINKS = [
   { href: '#como-funciona', label: 'Como funciona' },
   { href: '#simulador-pee', label: 'Simulador' },
   { href: '#recursos', label: 'Recursos' },
@@ -17,11 +17,25 @@ const NAV_LINKS = [
   { href: '#perguntas', label: 'Perguntas' },
 ];
 
-export function Header() {
+const NETWORKS_NAV_LINK = { href: '#redes', label: 'Redes de ensino' };
+
+interface HeaderProps {
+  showNetworksLink?: boolean;
+}
+
+export function Header({ showNetworksLink }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
   const trialFormUrl = buildTrialFormUrl(search);
   const homeUrl = buildInternalRoute('/', search);
+  const includeNetworks = showNetworksLink ?? pathname === '/professores';
+  const navLinks = includeNetworks
+    ? [
+        ...BASE_NAV_LINKS.slice(0, 4),
+        NETWORKS_NAV_LINK,
+        BASE_NAV_LINKS[4],
+      ]
+    : BASE_NAV_LINKS;
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-sm">
@@ -39,9 +53,9 @@ export function Header() {
 
         <nav
           aria-label="Navegação da página"
-          className="hidden items-center gap-6 md:flex lg:gap-8"
+          className="hidden items-center gap-5 md:flex lg:gap-7"
         >
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <a
               key={item.href}
               href={item.href}
@@ -88,7 +102,7 @@ export function Header() {
           className="animate-dropdown-in border-t border-slate-200 bg-white px-4 py-3 shadow-md md:hidden"
         >
           <ul className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => (
+            {navLinks.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}

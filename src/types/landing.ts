@@ -143,6 +143,12 @@ export interface PageContent {
     subtitle: string;
     items: string[];
   };
+  networks?: {
+    title: string;
+    subtitle: string;
+    items: string[];
+    ctaLabel: string;
+  };
   faq: {
     title: string;
     items: FaqItem[];
