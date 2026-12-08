@@ -133,3 +133,87 @@ test('vocabulary compliance audit for /professores and /especialistas', () => {
     );
   }
 });
+
+test('PEE simulator builds distinct complementar vs suplementar plans and increases transfer metrics across stages', async () => {
+  const {
+    buildSimulatedPeePlan,
+    DEFAULT_SIMULATION_INPUT,
+    formatSimulatedPlanText,
+    INTEREST_OPTIONS,
+    NATURE_OPTIONS,
+    SUBJECT_OPTIONS,
+    SUPPORT_OPTIONS,
+  } = await import('../data/peeSimulatorData');
+
+  const stage1 = buildSimulatedPeePlan({
+    ...DEFAULT_SIMULATION_INPUT,
+    stage: 1,
+  });
+  const stage3 = buildSimulatedPeePlan({
+    ...DEFAULT_SIMULATION_INPUT,
+    stage: 3,
+  });
+
+  const transfer1 = stage1.metrics.find((m) => m.id === 'transfer')?.value ?? 0;
+  const transfer3 = stage3.metrics.find((m) => m.id === 'transfer')?.value ?? 0;
+  assert.ok(transfer3 > transfer1, 'Stage 3 neutral-territory metric should grow vs Stage 1');
+  assert.ok(stage1.ratioLabel.includes('80%'));
+  assert.ok(stage3.ratioLabel.includes('50%'));
+
+  const suplementar = buildSimulatedPeePlan({
+    nature: 'suplementar',
+    interest: 'planetas',
+    subject: 'ciencias',
+    stage: 3,
+    supports: ['mediacao_humana'],
+  });
+  assert.equal(suplementar.interestTermTitle, 'Área de interesse dominante');
+  assert.ok(suplementar.natureLabel.includes('Suplementar'));
+  assert.ok(suplementar.transferMissionTitle.toLowerCase().includes('verticalização'));
+
+  const exportedText = formatSimulatedPlanText(suplementar);
+  assert.ok(exportedText.includes('Portaria MEC nº 421/2026'));
+  assert.ok(exportedText.includes('Não substitui avaliação clínica especializada'));
+
+  // Audit all generated simulator combinations for zero prohibited vocabulary
+  const bannedTerms = [
+    'reforço escolar',
+    'revisão',
+    'nivelamento',
+    'terapia',
+    'terapêutico',
+    'tratamento',
+    'intervenção',
+    'protocolo clínico',
+    'laudo',
+    'paciente',
+    'portador',
+    'cura',
+    'saúde mental',
+  ];
+
+  const allSupports = SUPPORT_OPTIONS.map((s) => s.id);
+  for (const nature of NATURE_OPTIONS) {
+    for (const interest of INTEREST_OPTIONS) {
+      for (const subject of SUBJECT_OPTIONS) {
+        for (const stage of [1, 2, 3] as const) {
+          const plan = buildSimulatedPeePlan({
+            nature: nature.id,
+            interest: interest.id,
+            subject: subject.id,
+            stage,
+            supports: allSupports,
+          });
+          const haystack = formatSimulatedPlanText(plan).toLowerCase();
+          for (const term of bannedTerms) {
+            assert.equal(
+              haystack.includes(term),
+              false,
+              `Found banned term "${term}" in PEE simulator (${nature.id}/${interest.id}/${subject.id}/stage${stage})`
+            );
+          }
+        }
+      }
+    }
+  }
+});

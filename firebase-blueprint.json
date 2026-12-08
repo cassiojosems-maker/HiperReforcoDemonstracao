@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Minimal authenticated educator or specialist account document anchoring saved PEE simulations. No student PII is stored.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional educator display name shown in the UI.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account document was last updated."
+        }
+      },
+      "required": ["ownerId", "displayName", "createdAt", "updatedAt"]
+    },
+    "PeeSimulation": {
+      "title": "PeeSimulation",
+      "description": "Illustrative saved PEE (PAEE + PEI) simulation preset belonging strictly to the authenticated user. Contains only fictional presets and BNCC/DUA parameters.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent user document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short label chosen by the professional for this illustrative scenario.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "nature": {
+          "type": "string",
+          "description": "Nature of AEE support (complementary or supplementary).",
+          "enum": ["complementar", "suplementar"]
+        },
+        "interest": {
+          "type": "string",
+          "description": "Selected illustrative interest entry point.",
+          "enum": ["dinossauros", "futebol", "trens", "planetas"]
+        },
+        "subject": {
+          "type": "string",
+          "description": "Selected BNCC curricular area.",
+          "enum": ["matematica", "portugues", "ciencias"]
+        },
+        "stage": {
+          "type": "integer",
+          "description": "Selected period stage (1, 2, or 3).",
+          "enum": [1, 2, 3]
+        },
+        "supports": {
+          "type": "array",
+          "description": "Bounded list of active methodological accessibility supports (max 4 items)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the simulation was saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the simulation was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "nature",
+        "interest",
+        "subject",
+        "stage",
+        "supports",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only account anchor document for an authenticated professional."
+    },
+    "/users/{userId}/peeSimulations/{simulationId}": {
+      "schema": { "$ref": "#/entities/PeeSimulation" },
+      "description": "Private subcollection of saved illustrative PEE simulation presets owned by userId."
+    }
+  }
+}

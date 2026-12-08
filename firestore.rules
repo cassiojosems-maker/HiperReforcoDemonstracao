@@ -1,0 +1,180 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net — default deny for all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // 3. Standalone Validation Blueprints (Anti-Update-Gap)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportsList(supports) {
+      return supports is list
+        && supports.size() <= 4
+        && supports.hasOnly([
+          'mediacao_humana',
+          'reducao_distracoes',
+          'atividade_impressa',
+          'turma_inteira'
+        ])
+        && (supports.size() == 0 || supports[0] is string);
+    }
+
+    function isValidPeeSimulation(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'title',
+          'nature',
+          'interest',
+          'subject',
+          'stage',
+          'supports',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'title',
+          'nature',
+          'interest',
+          'subject',
+          'stage',
+          'supports',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 80
+        && data.nature in ['complementar', 'suplementar']
+        && data.interest in ['dinossauros', 'futebol', 'trens', 'planetas']
+        && data.subject in ['matematica', 'portugues', 'ciencias']
+        && data.stage is int
+        && data.stage >= 1
+        && data.stage <= 3
+        && isValidSupportsList(data.supports)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasActiveParentUser(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+    }
+
+    // 4. Collection: /users/{userId}
+    match /users/{userId} {
+      allow get: if isOwner(userId)
+        && isValidId(userId)
+        && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && existing().ownerId == request.auth.uid;
+
+      // 5. Subcollection: /users/{userId}/peeSimulations/{simulationId}
+      match /peeSimulations/{simulationId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(simulationId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(simulationId)
+          && isValidPeeSimulation(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasActiveParentUser(userId);
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(simulationId)
+          && isValidPeeSimulation(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'nature',
+              'interest',
+              'subject',
+              'stage',
+              'supports',
+              'updatedAt'
+            ])
+          )
+          && hasActiveParentUser(userId);
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(simulationId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

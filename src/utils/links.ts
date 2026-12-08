@@ -16,7 +16,7 @@ export const LOCATION_TEXT = 'Campo Grande · MS';
 export const DISCLAIMER_TEXT =
   'Para uso educacional. Não substitui avaliação clínica especializada.';
 export const PRIVACY_MODAL_TEXT =
-  'Este site de apresentação não coleta dados pessoais nem usa cookies de rastreamento. O vídeo do YouTube só é carregado se você clicar nele. O formulário externo de teste gratuito coleta apenas o necessário para liberar seu acesso com a conta Google (Gmail). Contato sobre dados: vidyaconsultoriaeauditoria@gmail.com.';
+  'A navegação nesta página não exige login e não usa cookies de rastreamento. O vídeo do YouTube só é carregado se você clicar nele. Se você optar por entrar com sua conta Google no Simulador para salvar cenários ilustrativos, apenas os parâmetros escolhidos ficam gravados de forma isolada na sua conta (não informe nomes ou dados reais de estudantes). Contato sobre dados: vidyaconsultoriaeauditoria@gmail.com.';
 
 const WHATSAPP_BASE_MESSAGES: Record<Audience | 'geral', string> = {
   professores:

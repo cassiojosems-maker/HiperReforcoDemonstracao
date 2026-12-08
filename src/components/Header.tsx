@@ -11,6 +11,7 @@ import { ScrollProgressBar } from './MotionPrimitives';
 
 const NAV_LINKS = [
   { href: '#como-funciona', label: 'Como funciona' },
+  { href: '#simulador-pee', label: 'Simulador' },
   { href: '#recursos', label: 'Recursos' },
   { href: '#seguranca', label: 'Segurança' },
   { href: '#perguntas', label: 'Perguntas' },

@@ -24,6 +24,7 @@ import { VideoFacade } from '../components/VideoFacade';
 import { InterestDemo } from '../components/InterestDemo';
 import { FeatureBadge } from '../components/FeatureBadge';
 import { DocumentIllustration } from '../components/DocumentIllustration';
+import { PeeSimulator } from '../components/PeeSimulator';
 import { FeatureIcon } from '../components/FeatureIcon';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { Footer } from '../components/Footer';
@@ -237,6 +238,9 @@ export function LandingPage({ audience }: LandingPageProps) {
             </div>
           </div>
         </section>
+
+        {/* 6B. Simulador interativo do Plano Educacional Especializado (PAEE + PEI) */}
+        <PeeSimulator audience={audience} />
 
         {/* 7. Recursos */}
         <section

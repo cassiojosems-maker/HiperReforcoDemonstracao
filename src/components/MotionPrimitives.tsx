@@ -54,6 +54,7 @@ export function useRevealInView<T extends HTMLElement>() {
           ) {
             setIsVisible(true);
             observer.disconnect();
+            window.removeEventListener('scroll', onScroll);
             break;
           }
         }
@@ -61,8 +62,19 @@ export function useRevealInView<T extends HTMLElement>() {
       { threshold: 0.01, rootMargin: '0px 0px -12px 0px' }
     );
 
+    const onScroll = () => {
+      if (checkIfPassedOrVisible()) {
+        observer.disconnect();
+        window.removeEventListener('scroll', onScroll);
+      }
+    };
+
     observer.observe(node);
-    return () => observer.disconnect();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [isVisible]);
 
   return { ref, isVisible };
