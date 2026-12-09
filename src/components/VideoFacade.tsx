@@ -24,7 +24,7 @@ export function VideoFacade({ eyebrow, title, subtitle }: VideoFacadeProps) {
     <section
       id="video"
       aria-labelledby="video-heading"
-      className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+      className="scroll-mt-32 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 xl:scroll-mt-24"
     >
       <div className="mx-auto max-w-[860px]">
         <Reveal className="mb-6 text-center">

@@ -99,7 +99,7 @@ export function PeeSimulator({ audience }: PeeSimulatorProps) {
     <section
       id="simulador-pee"
       aria-labelledby="simulador-pee-heading"
-      className="scroll-mt-16 border-b border-slate-200/80 bg-white px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
+      className="scroll-mt-32 border-b border-slate-200/80 bg-white px-4 py-16 sm:px-6 sm:py-22 lg:px-8 xl:scroll-mt-24"
     >
       <div className="mx-auto max-w-6xl">
         <Reveal className="mx-auto max-w-3xl text-center">

@@ -14,6 +14,21 @@ export type FeatureIconKey =
   | 'messageSquare'
   | 'school';
 
+export type SectionNavIconKey =
+  | 'listChecks'
+  | 'barChart'
+  | 'sliders'
+  | 'sparkles'
+  | 'shield'
+  | 'building'
+  | 'help';
+
+export interface SectionNavItem {
+  id: string;
+  label: string;
+  icon: SectionNavIconKey;
+}
+
 export interface StepItem {
   number: string;
   title: string;
@@ -107,6 +122,7 @@ export interface PageContent {
     secondaryCta: string;
     trialNote: string;
   };
+  sectionNav: SectionNavItem[];
   video: {
     eyebrow: string;
     title: string;

@@ -1,9 +1,11 @@
+import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
   Building2,
   Check,
+  ChevronDown,
   ExternalLink,
   Info,
   Lock,
@@ -30,6 +32,10 @@ import { FeatureIcon } from '../components/FeatureIcon';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { Footer } from '../components/Footer';
 import {
+  HeroSectionChips,
+  PersistentSectionNav,
+} from '../components/SectionNavigator';
+import {
   Reveal,
   StaggerGroup,
   StaggerItem,
@@ -41,6 +47,8 @@ interface LandingPageProps {
 
 export function LandingPage({ audience }: LandingPageProps) {
   const { search } = useLocation();
+  const heroRef = useRef<HTMLElement>(null);
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const content = getPageContent(audience);
   const trialFormUrl = buildTrialFormUrl(search);
   const whatsappUrl = buildWhatsAppUrl(audience, search);
@@ -59,25 +67,35 @@ export function LandingPage({ audience }: LandingPageProps) {
       {/* 1. Topo fixo */}
       <Header showNetworksLink={Boolean(content.networks)} />
 
+      {/* Navegação persistente após sair do hero */}
+      <PersistentSectionNav
+        items={content.sectionNav}
+        heroRef={heroRef}
+        onActiveChange={setActiveSectionId}
+      />
+
       <main id="conteudo-principal">
         {/* 2. Abertura (Hero) */}
-        <section className="border-b border-slate-200/80 bg-white px-4 pt-10 pb-14 sm:px-6 sm:pt-14 sm:pb-20 lg:px-8">
-          <div className="mx-auto max-w-4xl text-center">
+        <section
+          ref={heroRef}
+          className="border-b border-slate-200/80 bg-white px-4 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-5 lg:px-8 lg:pt-5 lg:pb-5"
+        >
+          <div className="mx-auto max-w-5xl text-center">
             <div key={`hero-${audience}`} className="animate-hero-in">
               <div className="mx-auto max-w-2xl">
-                <p className="text-base font-extrabold tracking-tight text-[#14294B] sm:text-lg">
+                <p className="text-sm font-extrabold tracking-tight text-[#14294B] sm:text-base">
                   {BRAND_NAME}
                 </p>
-                <p className="mt-1 text-sm font-medium text-[#4B5563] sm:text-[15px]">
+                <p className="mt-0.5 text-xs font-medium text-[#4B5563] sm:text-sm">
                   {FIXED_DESCRIPTOR}
                 </p>
               </div>
 
-              <h1 className="mx-auto mt-6 max-w-3xl text-[2rem] leading-[1.15] font-extrabold tracking-tight text-[#14294B] sm:text-[2.75rem] lg:text-[3.25rem]">
+              <h1 className="mx-auto mt-2.5 max-w-3xl text-[1.6rem] leading-[1.15] font-extrabold tracking-tight text-[#14294B] sm:text-[2.1rem] lg:text-[2.45rem]">
                 {content.hero.title}
               </h1>
 
-              <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-relaxed text-[#1F2937] sm:text-lg sm:leading-relaxed">
+              <p className="mx-auto mt-2.5 max-w-2xl text-[15px] leading-relaxed text-[#1F2937] sm:text-base sm:leading-relaxed">
                 {content.hero.subtitleBeforeItalic}
                 {content.hero.subtitleItalic && (
                   <em className="font-semibold italic text-[#14294B]">
@@ -87,12 +105,12 @@ export function LandingPage({ audience }: LandingPageProps) {
                 {content.hero.subtitleAfterItalic}
               </p>
 
-              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <div className="mt-4 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:items-center sm:gap-3.5">
                 <a
                   href={trialFormUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-[#D9480F] px-6 py-3 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#BF3D0B] hover:shadow-md active:translate-y-0 sm:px-7 sm:text-[17px]"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#D9480F] px-6 py-2.5 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#BF3D0B] hover:shadow-md active:translate-y-0 sm:px-7"
                 >
                   <span>{content.hero.primaryCta}</span>
                   <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -100,7 +118,7 @@ export function LandingPage({ audience }: LandingPageProps) {
 
                 <a
                   href="#video"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-[#14294B]/25 bg-white px-6 py-3 text-base font-semibold text-[#14294B] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#14294B] hover:bg-[#F7F8FA] active:translate-y-0 sm:text-[17px]"
+                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#14294B]/25 bg-white px-6 py-2.5 text-base font-semibold text-[#14294B] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#14294B] hover:bg-[#F7F8FA] active:translate-y-0"
                 >
                   <Play
                     className="h-4 w-4 shrink-0 fill-current"
@@ -110,15 +128,15 @@ export function LandingPage({ audience }: LandingPageProps) {
                 </a>
               </div>
 
-              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed font-medium text-[#374151]">
+              <p className="mx-auto mt-2.5 max-w-2xl text-xs leading-relaxed font-medium text-[#374151] sm:text-sm">
                 <Mail
-                  className="mr-1.5 inline-block h-4 w-4 -translate-y-0.5 text-[#D9480F]"
+                  className="mr-1.5 inline-block h-3.5 w-3.5 -translate-y-0.5 text-[#D9480F]"
                   aria-hidden="true"
                 />
                 {content.hero.trialNote}
               </p>
 
-              <p className="mt-5 text-sm text-[#4B5563]">
+              <p className="mt-1 text-xs text-[#4B5563] sm:text-sm">
                 {content.switchAudience.prompt}{' '}
                 <Link
                   to={switchUrl}
@@ -127,70 +145,90 @@ export function LandingPage({ audience }: LandingPageProps) {
                   {content.switchAudience.linkLabel}
                 </Link>
               </p>
+
+              <div className="mt-1.5 flex justify-center">
+                <a
+                  href="#como-funciona"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium text-[#4B5563] transition-colors hover:text-[#14294B] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#D9480F] sm:text-sm"
+                >
+                  <span>Role para ver o que o sistema faz</span>
+                  <ChevronDown
+                    className="animate-chevron-hint h-4 w-4 shrink-0 text-[#D9480F]"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+
+              <HeroSectionChips
+                items={content.sectionNav}
+                activeId={activeSectionId}
+              />
             </div>
           </div>
         </section>
 
-        {/* 3. Vídeo (carregamento só ao clicar) */}
-        <VideoFacade
-          eyebrow={content.video.eyebrow}
-          title={content.video.title}
-          subtitle={content.video.subtitle}
-        />
-
-        {/* 4. Como funciona em 3 passos */}
-        <section
-          id="como-funciona"
-          aria-labelledby="como-funciona-heading"
-          className="border-y border-slate-200/80 bg-white px-4 py-14 sm:px-6 sm:py-20 lg:px-8"
-        >
-          <div className="mx-auto max-w-6xl">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <h2
-                id="como-funciona-heading"
-                className="text-2xl font-bold tracking-tight text-[#14294B] sm:text-3xl lg:text-4xl"
-              >
-                {content.howItWorks.title}
-              </h2>
-              <p className="mt-3 text-base text-[#4B5563] sm:text-lg">
-                {content.howItWorks.subtitle}
-              </p>
-            </Reveal>
-
-            <StaggerGroup
-              as="ol"
-              className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6"
-            >
-              {content.howItWorks.steps.map((step, index) => (
-                <StaggerItem
-                  key={step.number}
-                  as="li"
-                  index={index}
-                  className="flex flex-col rounded-2xl border border-slate-200 bg-[#F7F8FA] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-sm sm:p-7"
+        <div className="with-lateral-nav">
+          {/* 3. Como funciona em 3 passos */}
+          <section
+            id="como-funciona"
+            aria-labelledby="como-funciona-heading"
+            className="scroll-mt-32 border-b border-slate-200/80 bg-[#F7F8FA] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 xl:scroll-mt-24"
+          >
+            <div className="mx-auto max-w-6xl">
+              <Reveal className="mx-auto max-w-2xl text-center">
+                <h2
+                  id="como-funciona-heading"
+                  className="text-2xl font-bold tracking-tight text-[#14294B] sm:text-3xl lg:text-4xl"
                 >
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#14294B] text-base font-bold text-white tabular-nums">
-                    {step.number}
-                  </span>
-                  <h3 className="mt-5 text-xl font-bold text-[#14294B]">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2.5 text-base leading-relaxed text-[#1F2937]">
-                    {step.description}
-                  </p>
-                </StaggerItem>
-              ))}
-            </StaggerGroup>
-          </div>
-        </section>
+                  {content.howItWorks.title}
+                </h2>
+                <p className="mt-3 text-base text-[#4B5563] sm:text-lg">
+                  {content.howItWorks.subtitle}
+                </p>
+              </Reveal>
 
-        {/* 5. Demonstração interativa "do interesse à atividade" */}
-        <InterestDemo />
+              <StaggerGroup
+                as="ol"
+                className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6"
+              >
+                {content.howItWorks.steps.map((step, index) => (
+                  <StaggerItem
+                    key={step.number}
+                    as="li"
+                    index={index}
+                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-sm sm:p-7"
+                  >
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#14294B] text-base font-bold text-white tabular-nums">
+                      {step.number}
+                    </span>
+                    <h3 className="mt-5 text-xl font-bold text-[#14294B]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2.5 text-base leading-relaxed text-[#1F2937]">
+                      {step.description}
+                    </p>
+                  </StaggerItem>
+                ))}
+              </StaggerGroup>
+            </div>
+          </section>
 
-        {/* 6. Destaque principal (faixa larga azul-marinho + ilustração em código) */}
-        <section
-          aria-labelledby="destaque-heading"
-          className="bg-[#14294B] px-4 py-16 text-white sm:px-6 sm:py-24 lg:px-8"
-        >
+          {/* 4. Vídeo (carregamento só ao clicar) */}
+          <VideoFacade
+            eyebrow={content.video.eyebrow}
+            title={content.video.title}
+            subtitle={content.video.subtitle}
+          />
+
+          {/* 5. Demonstração interativa "do interesse à atividade" */}
+          <InterestDemo />
+
+          {/* 6. Destaque principal (faixa larga azul-marinho + ilustração em código) */}
+          <section
+            id="destaque"
+            aria-labelledby="destaque-heading"
+            className="scroll-mt-32 bg-[#14294B] px-4 py-16 text-white sm:px-6 sm:py-24 lg:px-8 xl:scroll-mt-24"
+          >
           <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <Reveal className="lg:col-span-6">
               <FeatureBadge
@@ -248,7 +286,7 @@ export function LandingPage({ audience }: LandingPageProps) {
         <section
           id="recursos"
           aria-labelledby="recursos-heading"
-          className="px-4 py-16 sm:px-6 sm:py-22 lg:px-8"
+          className="scroll-mt-32 px-4 py-16 sm:px-6 sm:py-22 lg:px-8 xl:scroll-mt-24"
         >
           <div className="mx-auto max-w-6xl">
             <Reveal className="mx-auto max-w-2xl text-center">
@@ -384,7 +422,7 @@ export function LandingPage({ audience }: LandingPageProps) {
         <section
           id="seguranca"
           aria-labelledby="seguranca-heading"
-          className="border-t border-slate-200/80 bg-white px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="scroll-mt-32 border-t border-slate-200/80 bg-white px-4 py-16 sm:px-6 sm:py-20 lg:px-8 xl:scroll-mt-24"
         >
           <div className="mx-auto max-w-5xl">
             <Reveal className="mx-auto max-w-2xl text-center">
@@ -467,7 +505,7 @@ export function LandingPage({ audience }: LandingPageProps) {
           <section
             id="redes"
             aria-labelledby="redes-heading"
-            className="border-t border-slate-200/80 bg-[#F7F8FA] px-4 pt-14 pb-2 sm:px-6 sm:pt-18 sm:pb-4 lg:px-8"
+            className="scroll-mt-32 border-t border-slate-200/80 bg-[#F7F8FA] px-4 pt-14 pb-2 sm:px-6 sm:pt-18 sm:pb-4 lg:px-8 xl:scroll-mt-24"
           >
             <Reveal className="mx-auto max-w-4xl rounded-2xl border border-slate-300/70 bg-white p-6 shadow-xs sm:p-8 lg:p-10">
               <div className="flex items-start gap-3">
@@ -521,7 +559,7 @@ export function LandingPage({ audience }: LandingPageProps) {
         <section
           id="perguntas"
           aria-labelledby="faq-heading"
-          className="px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="scroll-mt-32 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 xl:scroll-mt-24"
         >
           <div className="mx-auto max-w-3xl">
             <Reveal>
@@ -593,6 +631,7 @@ export function LandingPage({ audience }: LandingPageProps) {
             </p>
           </Reveal>
         </section>
+        </div>
       </main>
 
       {/* 14. Rodapé */}

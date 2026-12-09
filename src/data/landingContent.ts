@@ -31,6 +31,15 @@ export const PROFESSORES_CONTENT: PageContent = {
     trialNote:
       'Teste gratuito · Preencha o formulário com seu e-mail do Gmail para liberar o acesso.',
   },
+  sectionNav: [
+    { id: 'como-funciona', label: 'Como funciona', icon: 'listChecks' },
+    { id: 'destaque', label: 'Relatório', icon: 'barChart' },
+    { id: 'simulador-pee', label: 'Simulador de PEI', icon: 'sliders' },
+    { id: 'recursos', label: 'Recursos', icon: 'sparkles' },
+    { id: 'seguranca', label: 'Segurança', icon: 'shield' },
+    { id: 'redes', label: 'Redes de ensino', icon: 'building' },
+    { id: 'perguntas', label: 'Perguntas', icon: 'help' },
+  ],
   video: {
     eyebrow: 'Veja em 2 minutos',
     title: 'Como o interesse vira atividade e alimenta o registro do AEE',
@@ -303,6 +312,14 @@ export const ESPECIALISTAS_CONTENT: PageContent = {
     trialNote:
       'Teste gratuito · Preencha o formulário com seu e-mail do Gmail para liberar o acesso.',
   },
+  sectionNav: [
+    { id: 'como-funciona', label: 'Como funciona', icon: 'listChecks' },
+    { id: 'destaque', label: 'Relatório', icon: 'barChart' },
+    { id: 'simulador-pee', label: 'Simulador de PEI', icon: 'sliders' },
+    { id: 'recursos', label: 'Recursos', icon: 'sparkles' },
+    { id: 'seguranca', label: 'Segurança', icon: 'shield' },
+    { id: 'perguntas', label: 'Perguntas', icon: 'help' },
+  ],
   video: {
     eyebrow: 'Veja em 2 minutos',
     title: 'Atividades entre as sessões e relatório do período na prática',

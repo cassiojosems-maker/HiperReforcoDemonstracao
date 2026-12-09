@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { BRAND_NAME, LOGO_PATH } from '../utils/links';
 
 interface BrandLogoProps {
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'home' | 'lg' | 'xl';
   onDark?: boolean;
 }
 
-const SIZE_CLASSES: Record<'sm' | 'md' | 'lg' | 'xl', string> = {
+const SIZE_CLASSES: Record<'sm' | 'md' | 'home' | 'lg' | 'xl', string> = {
   sm: 'h-10 w-10',
   md: 'h-14 w-14',
+  home: 'h-14 w-14 sm:h-[72px] sm:w-[72px]',
   lg: 'h-20 w-20',
   xl: 'h-28 w-28 sm:h-32 sm:w-32',
 };

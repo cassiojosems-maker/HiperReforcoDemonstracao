@@ -71,6 +71,26 @@ test('buildWhatsAppUrl builds exact encoded message for redes and preserves orig
   assert.ok(PROFESSORES_CONTENT.networks);
   assert.equal(PROFESSORES_CONTENT.networks.items.length, 3);
   assert.equal(ESPECIALISTAS_CONTENT.networks, undefined);
+
+  const profNavIds = PROFESSORES_CONTENT.sectionNav.map((item) => item.id);
+  assert.deepEqual(profNavIds, [
+    'como-funciona',
+    'destaque',
+    'simulador-pee',
+    'recursos',
+    'seguranca',
+    'redes',
+    'perguntas',
+  ]);
+  const espNavIds = ESPECIALISTAS_CONTENT.sectionNav.map((item) => item.id);
+  assert.deepEqual(espNavIds, [
+    'como-funciona',
+    'destaque',
+    'simulador-pee',
+    'recursos',
+    'seguranca',
+    'perguntas',
+  ]);
 });
 
 test('buildTrialFormUrl points to validation form and preserves origem when present', () => {
